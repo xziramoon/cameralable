@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mobile Scanner</title>
+    <script src="https://unpkg.com/html5-qrcode"></script>
+    <style>
+        body { margin: 0; padding: 0; background-color: #111; color: white; font-family: sans-serif; text-align: center; }
+        #reader-container { position: relative; width: 100vw; height: 80vh; overflow: hidden; }
+        #reader { width: 100%; height: 100%; }
+        /* เส้นสีแดงสำหรับเล็งสแกน */
+        .scan-line {
+            position: absolute;
+            top: 50%;
+            left: 10%;
+            width: 80%;
+            height: 2px;
+            background-color: red;
+            box-shadow: 0 0 10px red;
+            z-index: 10;
+            transform: translateY(-50%);
+        }
+        #result { padding: 20px; font-size: 1.2rem; background: #222; }
+    </style>
+</head>
+<body>
+    <h2>เล็งเส้นสีแดงที่บาร์โค้ด</h2>
+    <div id="reader-container">
+        <div id="reader"></div>
+        <div class="scan-line"></div>
+    </div>
+    <div id="result">รอการสแกน...</div>
+
+    <script>
+        const html5QrCode = new Html5Qrcode("reader");
+        const qrCodeSuccessCallback = (decodedText, decodedResult) => {
+            // เมื่อสแกนสำเร็จ
+            document.getElementById('result').innerText = `สแกนสำเร็จ: ${decodedText}`;
+            document.getElementById('result').style.color = "#4CAF50";
+            
+            // ส่งข้อมูลไปที่ LocalStorage เพื่อให้ฝั่ง PC ดึงไปใช้
+            localStorage.setItem("lastScannedBarcode", decodedText);
+            
+            // พักการสแกน 2 วินาทีเพื่อไม่ให้สแกนซ้ำรัวๆ
+            html5QrCode.pause();
+            setTimeout(() => {
+                document.getElementById('result').innerText = "รอการสแกน...";
+                document.getElementById('result').style.color = "white";
+                html5QrCode.resume();
+            }, 2000);
+        };
+
+        const config = { fps: 10, qrbox: { width: 250, height: 100 } };
+        html5QrCode.start({ facingMode: "environment" }, config, qrCodeSuccessCallback)
+        .catch(err => console.error("ไม่สามารถเปิดกล้องได้", err));
+    </script>
+</body>
+</html>
